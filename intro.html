@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Castar Intro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+        @import url('https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@latest/nanumsquareround.css');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'NanumSquareRound', sans-serif;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #logo-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: #fff;
+            opacity: 0;
+            transform: scale(1.1);
+            transition: opacity 1.8s ease-out, transform 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        #logo-container.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #logo-container.exit {
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 1s ease-in, transform 1s ease-in;
+        }
+
+        #title {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            letter-spacing: 0.3rem;
+            margin: 0;
+            color: #FFD700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            font-weight: 700;
+            font-style: italic;
+        }
+
+        #subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.8rem;
+            margin-top: 0.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            padding-left: 0.8rem;
+        }
+
+        #vortex {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.2) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            opacity: 0;
+            transition: width 1.5s ease-in-out, height 1.5s ease-in-out, opacity 1s ease-in-out;
+        }
+
+        #vortex.active {
+            width: 800px;
+            height: 800px;
+            opacity: 1;
+        }
+
+        #center-star {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 4px;
+            height: 4px;
+            background-color: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 20px 5px #fff, 0 0 40px 10px #FFD700;
+            z-index: 15;
+            transition: transform 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #center-star.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="introCanvas"></canvas>
+    <div id="vortex"></div>
+    <div id="center-star"></div>
+
+    <div id="logo-container">
+        <h1 id="title">Castar</h1>
+        <div id="subtitle">in the Musical</div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const canvas = document.getElementById('introCanvas');
+            const ctx = canvas.getContext('2d');
+            const title = document.getElementById('title');
+            const subtitle = document.getElementById('subtitle');
+            const logo = document.getElementById('logo-container');
+            const vortex = document.getElementById('vortex');
+            const centerStar = document.getElementById('center-star');
+
+            let width, height;
+            let stars = [];
+            let time = 0;
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Setup stars
+            for(let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.02 + 0.01
+                });
+            }
+
+            function drawCurve(offsetY, color, flowSpeed) {
+                ctx.beginPath();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = color;
+                
+                const waveY = height * offsetY;
+                const amplitude = 30;
+                const freq = 0.001;
+                
+                ctx.moveTo(0, waveY);
+
+                for(let x = 0; x <= width; x += 10) {
+                    const y = waveY + Math.sin(x * freq + time * flowSpeed) * amplitude + Math.cos(time * 0.002) * 10;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 1;
+
+                // Draw Stars
+                ctx.fillStyle = "#fff";
+                stars.forEach(star => {
+                    star.opacity += Math.sin(time * star.speed) * 0.05;
+                    star.opacity = Math.max(0.1, Math.min(1, star.opacity));
+                    ctx.globalAlpha = star.opacity;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Draw 2 Golden Curves
+                ctx.globalAlpha = 0.4;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = "rgba(255, 200, 80, 0.5)";
+                
+                // Top curve
+                drawCurve(0.35, "rgba(255, 200, 80, 0.6)", 0.03);
+                // Bottom curve
+                drawCurve(0.65, "rgba(255, 200, 80, 0.6)", -0.025);
+
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+
+                requestAnimationFrame(animate);
+            }
+
+            // Start animation
+            animate();
+
+            // Timeline
+            setTimeout(() => {
+                logo.classList.add('show');
+            }, 1200);
+
+            setTimeout(() => {
+                logo.classList.add('exit');
+                vortex.classList.add('active');
+                centerStar.classList.add('active');
+            }, 3000);
+
+            setTimeout(() => {
+                window.location.href = "/"; // App is at root in this environment
+            }, 4300);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "NanumSquareRound", serif;
+  --font-sans: "NanumSquareRound", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  
+  --color-theatre-red: #991b1b;
+  --color-theatre-gold: #FFD700;
+  --color-theatre-gold-hover: #FFDF33;
+  --color-theatre-gold-active: #E6C200;
+  --color-theatre-onyx: #0a0a0a;
+  --color-theatre-velvet: #450a0a;
+}
+
+@layer base {
+  * {
+    cursor: none !important;
+  }
+
+  body {
+    font-family: "NanumSquareRound", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    @apply bg-theatre-onyx text-gray-100 antialiased selection:bg-theatre-gold selection:text-theatre-onyx;
+  }
+  
+  button, a, input, textarea, select, img, .cursor-hover {
+    cursor: none !important;
+    @apply transition-all duration-300;
+  }
+
+  *:hover {
+    cursor: none !important;
+  }
+
+  button:focus-visible, a:focus-visible {
+    @apply outline-none ring-2 ring-theatre-gold;
+  }
+}
+
+.theatre-card {
+  @apply bg-white/5 backdrop-blur-md border border-theatre-gold/20 rounded-2xl shadow-2xl;
+}
+
+.gold-border {
+  @apply border border-theatre-gold/20 hover:border-theatre-gold/60 transition-all duration-500;
+}
+
+.velvet-button {
+  @apply bg-theatre-gold hover:bg-theatre-gold-hover active:bg-theatre-gold-active text-theatre-onyx px-8 py-4 rounded-full font-serif font-bold uppercase tracking-widest transition-all transform hover:scale-105 active:scale-[0.98] shadow-xl shadow-theatre-gold/20 border border-white/10;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 1rem;
+}
+
+#custom-cursor {
+  transform: translate3d(0, 0, 0) translate(-50%, -50%);
+  transition: transform 0s, background-color 0.2s, border-color 0.2s, width 0.2s, height 0.2s, box-shadow 0.2s;
+}
+
+#custom-cursor.active {
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: #FFD700;
+  border-color: #FFD700;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
